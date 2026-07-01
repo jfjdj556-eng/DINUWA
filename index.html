@@ -1,0 +1,530 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>𝐃𝐈𝐍𝐔𝐖𝐀</title>
+    <script src="https://cdn.jsdelivr.net/particles.js/2.0.0/particles.min.js"></script>
+    <style>
+        :root {
+            --glow-color: rgba(135, 206, 250, 0.5);
+            --bg-color: #030712;
+            --glass-base: rgba(135, 206, 250, 0.06);
+            --glass-border: rgba(135, 206, 250, 0.25);
+        }
+
+        html, body {
+            width: 100%;
+            max-width: 100%;
+            overflow-x: hidden;
+        }
+
+        body { 
+            margin: 0; 
+            background: var(--bg-color); 
+            font-family: 'Segoe UI', Roboto, Helvetica, sans-serif; 
+            display: flex; 
+            flex-direction: column;
+            align-items: center; 
+            min-height: 100vh; 
+            padding: 20px 0;
+            box-sizing: border-box;
+            perspective: 1200px;
+        }
+
+        /* --- Custom Media Background Layer --- */
+        #custom-bg {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            z-index: 0;
+            pointer-events: none;
+            overflow: hidden;
+            background-size: cover;
+            background-position: center;
+            display: none;
+        }
+        #custom-bg video {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+        }
+
+        /* --- Guaranteed Fail-Safe Loading Screen --- */
+        #loading-screen {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100vw;
+            height: 100vh;
+            background: #030712;
+            z-index: 10000;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            opacity: 1;
+            visibility: visible;
+            transition: opacity 0.4s ease, visibility 0.4s ease;
+        }
+
+        .loader-content {
+            color: #87cefa;
+            font-size: 1.8em;
+            font-weight: bold;
+            text-shadow: 0 0 20px rgba(135, 206, 250, 0.6);
+            text-align: center;
+            white-space: nowrap;
+        }
+
+        .loading-dots {
+            display: inline-block;
+            width: 30px;
+            text-align: left;
+        }
+
+        .loading-dots .dot {
+            animation: pulseDot 1.4s infinite both;
+            display: inline-block;
+        }
+
+        .loading-dots .dot:nth-child(1) { animation-delay: 0s; }
+        .loading-dots .dot:nth-child(2) { animation-delay: 0.2s; }
+        .loading-dots .dot:nth-child(3) { animation-delay: 0.4s; }
+
+        @keyframes pulseDot {
+            0%, 100% { opacity: 0.1; transform: scale(0.8); }
+            50% { opacity: 1; transform: scale(1.2); text-shadow: 0 0 8px #87cefa; }
+        }
+
+        /* Ambient Glass Refraction Backgrounds */
+        .ambient-glow {
+            position: fixed; width: 300px; height: 300px;
+            background: radial-gradient(circle, rgba(135, 206, 250, 0.15) 0%, rgba(0,0,0,0) 70%);
+            top: 15%; left: 5%; z-index: 0; pointer-events: none;
+            animation: floatGlow 9s infinite alternate ease-in-out;
+        }
+        .ambient-glow-2 {
+            position: fixed; width: 350px; height: 350px;
+            background: radial-gradient(circle, rgba(0, 149, 255, 0.1) 0%, rgba(0,0,0,0) 70%);
+            bottom: 15%; right: 5%; z-index: 0; pointer-events: none;
+            animation: floatGlow 12s infinite alternate-reverse ease-in-out;
+        }
+
+        @keyframes floatGlow {
+            0% { transform: translate(0, 0); }
+            100% { transform: translate(40px, 30px); }
+        }
+
+        #particles-js { position: fixed; width: 100%; height: 100%; top:0; left:0; z-index: 1; pointer-events: none; }
+
+        /* Mobile Responsive Music Bar Toggle */
+        .music-btn {
+            position: relative; margin-bottom: 20px; z-index: 9990;
+            background: rgba(135, 206, 250, 0.08); backdrop-filter: blur(15px); -webkit-backdrop-filter: blur(15px);
+            border: 1px solid rgba(135, 206, 250, 0.3); color: #87cefa;
+            padding: 10px 18px; border-radius: 30px; cursor: pointer;
+            font-family: monospace; font-size: 13px; display: flex; align-items: center; gap: 8px;
+            box-shadow: 0 4px 15px rgba(0, 0, 0, 0.3); transition: all 0.3s ease;
+        }
+
+        /* --- Master Container Stack --- */
+        .card-container {
+            position: relative; z-index: 2;
+            display: flex; flex-direction: column; gap: 25px;
+            width: 92%; max-width: 440px; box-sizing: border-box;
+        }
+
+        .glass-card {
+            width: 100%; backdrop-filter: blur(35px); -webkit-backdrop-filter: blur(35px);
+            color: white; transform-style: preserve-3d; box-sizing: border-box;
+            transition: transform 0.25s ease-out, box-shadow 0.3s ease;
+        }
+
+        /* CARD 1: PROFILE PANEL */
+        .profile-card {
+            background: rgba(135, 206, 250, 0.07);
+            border: 1px solid var(--glass-border);
+            border-top: 1px solid rgba(255, 255, 255, 0.4);
+            border-left: 1px solid rgba(255, 255, 255, 0.2);
+            border-radius: 28px; padding: 24px; text-align: center;
+            box-shadow: 0 25px 50px rgba(0, 0, 0, 0.5), inset 0 0 30px rgba(135, 206, 250, 0.1);
+        }
+        <!-- Change The Cover Photo From here...|| මෙතනින් ලොකු පොටෝ එක වෙනස් කරගන්න -->
+        .cover-photo { 
+            width: 100%; height: 150px; 
+            background: url('https://res.cloudinary.com/dqlh378fb/image/upload/v1781448762/zanta_media_uploads/s9nzrpiapzirebv6euet.jpg') center/cover; 
+            border-radius: 16px; margin-bottom: -50px; transform: translateZ(30px);
+            box-shadow: 0 8px 16px rgba(0,0,0,0.4);
+        }
+        <!-- Changed The Dp from here || මෙතනින් පොඩි dp photo එක වෙනස් කරගන්න... -->
+        .profile-pic { 
+            width: 105px; height: 105px; border-radius: 50%; border: 4px solid #0a1120; 
+            background: url('https://res.cloudinary.com/dqlh378fb/image/upload/v1781449012/zanta_media_uploads/xhbgm17vw2gcxcutxa98.jpg') center/cover; 
+            margin: 0 auto; box-shadow: 0 0 25px rgba(135, 206, 250, 0.5); transform: translateZ(50px);
+        }
+        .content { margin-top: 65px; transform: translateZ(35px); }
+        h1 { margin: 5px 0; color: #ffffff; font-size: 2em; text-shadow: 0 0 12px rgba(135, 206, 250, 0.6); }
+        
+        .cyber-panel {
+            font-family: monospace; color: #87cefa; margin-top: 15px; line-height: 1.4; font-size: 0.88em;
+            background: rgba(0, 0, 0, 0.4); padding: 15px; border-radius: 16px; border: 1px solid rgba(135, 206, 250, 0.12);
+        }
+        .system-text { text-align: left; margin-left: 8px; margin-top: 8px; color: #e0f7fa; }
+        .quote-text { margin-top: 14px; font-style: italic; color: #ffffff; border-top: 1px solid rgba(135, 206, 250, 0.15); padding-top: 12px; }
+
+        /* CARD 2: WHATSAPP SECTOR */
+        .whatsapp-card {
+            background: rgba(5, 15, 30, 0.55); border: 2px solid rgba(135, 206, 250, 0.25);
+            border-radius: 24px; padding: 20px; box-shadow: 0 20px 45px rgba(0, 0, 0, 0.5);
+        }
+        .wa-box {
+            background: rgba(0, 0, 0, 0.25); border-left: 4px solid #87cefa;
+            border-radius: 0 14px 14px 0; padding: 14px; margin-bottom: 12px; box-sizing: border-box;
+        }
+
+        /* CARD 3: TOOLS & PROJECTS SECTOR */
+        .projects-card {
+            background: rgba(135, 206, 250, 0.03); border: 1px dashed rgba(135, 206, 250, 0.35);
+            border-radius: 24px; padding: 20px; box-shadow: 0 20px 45px rgba(0, 0, 0, 0.5);
+        }
+        .proj-box {
+            background: rgba(135, 206, 250, 0.02); border: 1px solid rgba(255, 255, 255, 0.06);
+            border-radius: 14px; padding: 15px; margin-bottom: 12px; box-sizing: border-box;
+        }
+
+        /* --- DESIGN SECTOR: FOOTER PANEL --- */
+        .footer-card {
+            background: rgba(135, 206, 250, 0.04); border: 1px solid rgba(135, 206, 250, 0.15);
+            border-radius: 20px; padding: 20px; text-align: center;
+            box-shadow: 0 15px 35px rgba(0, 0, 0, 0.4);
+        }
+        .social-row {
+            display: flex; justify-content: center; gap: 22px; margin-bottom: 14px;
+        }
+        .social-icon-btn {
+            display: flex; align-items: center; justify-content: center;
+            width: 44px; height: 44px; background: rgba(135, 206, 250, 0.08);
+            border: 1px solid rgba(135, 206, 250, 0.25); border-radius: 50%;
+            color: #87cefa; text-decoration: none; transition: all 0.3s ease;
+        }
+        .social-icon-btn:hover {
+            background: #87cefa; color: #030712; box-shadow: 0 0 15px #87cefa;
+            transform: translateY(-3px) translateZ(20px);
+        }
+        .social-icon-btn svg { width: 22px; height: 22px; fill: currentColor; }
+        .footer-text {
+            margin: 0; font-family: monospace; font-size: 0.85em; color: #b0c4de;
+            letter-spacing: 0.4px; line-height: 1.4;
+        }
+
+        /* Component Details Scaling */
+        .section-header {
+            margin: 0 0 15px 0; color: #ffffff; font-size: 1.2em; text-transform: uppercase; letter-spacing: 1.5px;
+            text-align: left; padding-bottom: 6px; border-bottom: 1px solid rgba(135, 206, 250, 0.25);
+        }
+        .box-title { margin: 0 0 5px 0; color: #87cefa; font-size: 1.05em; }
+        .box-desc { margin: 0 0 12px 0; color: #b0c4de; font-size: 0.85em; line-height: 1.35; }
+        
+        .action-btn {
+            display: inline-block; background: rgba(135, 206, 250, 0.1); border: 1px solid rgba(135, 206, 250, 0.35);
+            color: #87cefa; padding: 6px 16px; border-radius: 20px; text-decoration: none;
+            font-size: 0.8em; font-family: monospace; font-weight: bold; transition: all 0.2s ease;
+        }
+        .action-btn:hover { background: #87cefa; color: #030712; box-shadow: 0 0 10px #87cefa; }
+
+        /* Custom Desktop-Only Mouse Elements */
+        .custom-cursor, .custom-cursor-outline { display: none; }
+        @media (min-width: 1024px) {
+            body { cursor: none; }
+            .custom-cursor { display: block; width: 6px; height: 6px; background: #87cefa; border-radius: 50%; position: fixed; pointer-events: none; z-index: 9999; transform: translate(-50%, -50%); }
+            .custom-cursor-outline { display: block; width: 26px; height: 26px; border: 1px solid #87cefa; border-radius: 50%; position: fixed; pointer-events: none; z-index: 9998; transform: translate(-50%, -50%); transition: transform 0.08s ease-out; }
+            .music-btn { position: fixed; top: 25px; right: 25px; margin-bottom: 0; }
+        }
+    </style>
+</head>
+<body>
+
+    <div id="custom-bg"></div>
+
+    <div id="loading-screen">
+        <div class="loader-content">
+            ❝ ＣＲ Ｔｅｃｈ Ｈｕｂ </> ❞<span class="loading-dots"><span class="dot">.</span><span class="dot">.</span><span class="dot">.</span></span>
+        </div>
+    </div>
+
+    <audio id="bg-music" loop pre-load="auto">
+        <source src="https://res.cloudinary.com/dqlh378fb/video/upload/v1780115351/zanta_media_uploads/jllknl0dpckdjq3xyoet.mp3" type="audio/mpeg">
+    </audio>
+
+    <button id="music-btn" class="music-btn">🔇 Play Music</button>
+
+    <div class="ambient-glow"></div>
+    <div class="ambient-glow-2"></div>
+    <div id="particles-js"></div>
+
+    <div class="custom-cursor"></div>
+    <div class="custom-cursor-outline"></div>
+
+    <div class="card-container">
+        
+        <div class="glass-card profile-card">
+            <div class="cover-photo"></div>
+            <div class="profile-pic"></div>
+            <div class="content">
+                <h1>Rehan</h1>
+                <div class="cyber-panel">
+                    <p style="margin: 0 0 6px 0;">•°•°•°•°•°•°•°•°•°•°•°•°•°•°</p>
+                    <p style="font-size: 1.1em; margin: 6px 0; font-weight: bold; color: white;">❝ Ｒｅｈａｎ  ＥｄｉｔＺ 💕 </> ❞</p>
+                    
+                    <p id="live-progress-bar" style="margin: 6px 0; font-weight: bold; letter-spacing: 0.5px; min-height: 1.2em;"></p>
+                    
+                    <div class="system-text">
+                        > 𝐒𝐲𝐬𝐭𝐞𝐦 𝐁𝐨𝐨𝐭𝐞𝐝 𝐒𝐮𝐜𝐜𝐞𝐬𝐬𝐟𝐮𝐥𝐥𝐲 💝_<br>
+                        > 𝐖e𝐥𝐜𝐨𝐦e  🖥️
+                    </div>
+                    <p class="quote-text">
+                        "𝗗ₒₙ'ₜ Cₕₐₛₑ 𝙋ₑₒₚₗₑ... Cₕₐₛₑ Yₒᵤᵣ Dᵣeａｍｓ..." 💬💞
+                    </p>
+                    <p style="margin: 10px 0 0 0;">•°•°•°•°•°•°•°•°•°•°•°•°•°•°</p>
+                </div>
+            </div>
+        </div>
+
+        <div id="whatsapp-section" class="glass-card whatsapp-card">
+            <div class="section-header">WhatsApp Groups & Channels</div>
+            
+            <div class="wa-box">
+                <h3 class="box-title">YOUR GROUP NAME</h3>
+                <p class="box-desc">Your Group Description.</p>
+                <a href="https://example.com" class="action-btn">go to the ground</a>
+            </div>
+            
+            <div class="wa-box">
+                <h3 class="box-title">YOUR GROUP NAME</h3>
+                <p class="box-desc">Your Group Description.</p>
+                <a href="https://example.com" class="action-btn">go to the group</a>
+            </div>
+            
+            <div class="wa-box">
+                <h3 class="box-title">YOUR GROUP NAME</h3>
+                <p class="box-desc">Your Group Description..</p>
+                <a href="https://example.com" class="action-btn">go to the group</a>
+            </div>
+            
+            <div class="wa-box">
+                <h3 class="box-title">YOUR GROUP NAME</h3>
+                <p class="box-desc">Your Group Description..</p>
+                <a href="https://example.com" class="action-btn">go to the group</a>
+            </div>
+            
+            <div class="wa-box">
+                <h3 class="box-title">YOUR GROUP NAME</h3>
+                <p class="box-desc">Your Group Description.</p>
+                <a href="https://example.com" class="action-btn">go to the group</a>
+            </div>
+        </div>
+
+        <div id="projects-section" class="glass-card projects-card">
+            <div class="section-header">Tools & Projects</div>
+            
+            <div class="proj-box">
+                <h3 class="box-title">Title</h3>
+                <p class="box-desc">Description</p>
+                <a href="https://example.com" class="action-btn">go to the ground</a>
+            </div>
+            
+            <div class="proj-box">
+                <h3 class="box-title">Title</h3>
+                <p class="box-desc">Description.</p>
+                <a href="https://example.com" class="action-btn">go to the website</a>
+            </div>
+            
+            <div class="proj-box">
+                <h3 class="box-title">title</h3>
+                <p class="box-desc">Description .</p>
+                <a href="https://example.com" class="action-btn">go to the website</a>
+            </div>
+            
+            <div class="proj-box">
+                <h3 class="box-title">Title</h3>
+                <p class="box-desc">Description .</p>
+                <a href="https://example.com" class="action-btn">go to the web</a>
+            </div>
+            
+            <div class="proj-box">
+                <h3 class="box-title">TITLE</h3>
+                <p class="box-desc">DESCRIPTION</p>
+                <a href="https://example.com" class="action-btn">go to the Website</a>
+            </div>
+        </div>
+
+        <div class="glass-card footer-card">
+            <div class="social-row">
+                <a href="https://whatsapp.com/channel/0029Vb7OZXkHAdNdCCAlST1O/315" target="_blank" class="social-icon-btn" aria-label="WhatsApp Feed">
+                    <svg viewBox="0 0 24 24"><path d="M.057 24l1.687-6.163c-1.041-1.804-1.588-3.849-1.587-5.946C.06 5.348 5.397.01 12.008.01c3.202.001 6.212 1.246 8.477 3.514 2.266 2.268 3.507 5.28 3.505 8.484-.004 6.657-5.34 11.997-11.953 11.997-2.005-.001-3.973-.502-5.713-1.455L0 24zm6.59-4.846c1.66.986 3.296 1.488 5.275 1.489 5.425.002 9.837-4.41 9.84-9.839.002-2.63-1.019-5.101-2.871-6.956C17.036 1.993 14.568 1.01 11.93 1.011c-5.43 0-9.843 4.412-9.845 9.843-.001 2.012.518 3.653 1.51 5.31l-.995 3.636 3.74-.981zm11.233-5.244c-.318-.16-.1.885-.75-.31-.051-.09-.27-.364-.585-.521-.315-.157-1.86-.918-2.147-1.022-.288-.104-.497-.157-.706.157-.21.314-.81.1.02-.314-.6-.732-1.228-.6-1.543-.757-.27-.133-.517-.137-.706-.057-.189.08-.733.717-.733 1.75 0 1.032.75 2.03.855 2.17.105.138 1.474 2.25 3.572 3.156.5.214.889.342 1.194.439.502.159.96.137 1.32.083.402-.06 1.227-.502 1.4-.987.172-.485.172-.9.12-.987-.05-.087-.193-.134-.51-.295z"/></svg>
+                </a>
+                <a href="https://t.me/geenethX" target="_blank" class="social-icon-btn" aria-label="Telegram Channel">
+                    <svg viewBox="0 0 24 24"><path d="M11.944 0C5.344 0 0 5.344 0 11.944c0 5.622 3.88 10.331 9.125 11.632l-.248-2.52s3.684.975 5.561-.951c1.554-1.595 1.19-4.664 1.19-4.664s2.831-.383 3.993-2.052c1.034-1.486.257-4.148-.823-5.172C17.391 1.705 14.34.421 11.944 0zm5.48 7.718l-1.954 9.186c-.144.646-.528.803-1.07.5l-2.98-2.194-1.437 1.383c-.158.158-.293.292-.6.292l.213-3.036 5.525-4.992c.24-.213-.053-.331-.373-.118L7.42 14.154l-2.944-.92c-.64-.2-.653-.64.133-.946l11.493-4.427c.533-.193 1 .13.32.857z"/></svg>
+                </a>
+                <a href="https://m.youtube.com/" target="_blank" class="social-icon-btn" aria-label="YouTube Channel">
+                    <svg viewBox="0 0 24 24"><path d="M23.498 6.186a3.016 3.016 0 0 0-2.122-2.136C19.505 3.545 12 3.545 12 3.545s-7.505 0-9.377.505A3.017 3.017 0 0 0 .502 6.186C0 8.07 0 12 0 12s0 3.93.502 5.814a3.016 3.016 0 0 0 2.122 2.136c1.871.505 9.376.505 9.376.505s7.505 0 9.377-.505a3.015 3.015 0 0 0 2.122-2.136C24 15.93 24 12 24 12s0-3.93-.502-5.814zM9.545 15.568V8.432L15.818 12l-6.273 3.568z"/></svg>
+                </a>
+            </div>
+            <p class="footer-text">❝ ＣＲ Ｔｅｃｈ Ｈｕｂ </> ❞ || By Rehan || ©2026</p>
+        </div>
+
+    </div>
+
+    <script>
+        // ========================================================
+        // CONTROL SWITCH PANEL: Toggle options & media loops here
+        // ========================================================
+        const CONFIG = {
+            showGroups: true,  // Set to false to hide WhatsApp Groups section
+            showTools: true,   // Set to false to hide Tools & Projects section
+            
+            // --- Background Media Settings ---
+            // Paste links below. Leave BOTH empty ('') to use default Particles & Glows.
+            bgImage: '',       // Example: 'https://example.com/background.jpg'
+            bgVideo: ''        // Example: 'https://example.com/cinematic.mp4' (Video overrides image)
+        };
+
+        // Initialize visibility switches on system boot up
+        if (!CONFIG.showGroups) document.getElementById('whatsapp-section').style.display = 'none';
+        if (!CONFIG.showTools) document.getElementById('projects-section').style.display = 'none';
+        // ========================================================
+
+        // Dynamic Background Strategy Routing Engine
+        function setupGlobalBackground() {
+            const bgContainer = document.getElementById('custom-bg');
+            const ambientGlows = document.querySelectorAll('.ambient-glow, .ambient-glow-2');
+            const particlesElement = document.getElementById('particles-js');
+
+            if (CONFIG.bgVideo !== '') {
+                bgContainer.style.display = 'block';
+                bgContainer.innerHTML = `<video autoplay loop muted playsinline><source src="${CONFIG.bgVideo}" type="video/mp4"></video>`;
+                ambientGlows.forEach(glow => glow.style.display = 'none');
+                particlesElement.style.display = 'none';
+            } else if (CONFIG.bgImage !== '') {
+                bgContainer.style.display = 'block';
+                bgContainer.style.backgroundImage = `url('${CONFIG.bgImage}')`;
+                ambientGlows.forEach(glow => glow.style.display = 'none');
+                particlesElement.style.display = 'none';
+            } else {
+                particlesJS("particles-js", {
+                    "particles": {
+                        "number": { "value": 45, "density": { "enable": true, "value_area": 800 } },
+                        "color": { "value": "#87cefa" },
+                        "shape": { "type": "circle" },
+                        "opacity": { "value": 0.4 },
+                        "size": { "value": 2, "random": true },
+                        "line_linked": { "enable": true, "distance": 110, "color": "#87cefa", "opacity": 0.12, "width": 1 },
+                        "move": { "enable": true, "speed": 1.0, "direction": "none", "random": true }
+                    }
+                });
+            }
+        }
+
+        // Progress Bar Matrix Custom Character Map
+        const cyberDigits = {'0':'0','1':'1','2':'2','3':'3','4':'4','5':'5','6':'6','7':'7','8':'8','9':'9'};
+        
+        function startProgressBarAnimation() {
+            const container = document.getElementById('live-progress-bar');
+            let currentPercent = 0;
+            const finalPercent = 75;
+            const totalBlocks = 10;
+
+            const incrementLoader = setInterval(() => {
+                currentPercent++;
+                
+                if (currentPercent > finalPercent) {
+                    clearInterval(incrementLoader);
+                    runActiveDotLoop(); 
+                    return;
+                }
+
+                const completeSegments = Math.floor(currentPercent / 10);
+                const incompleteSegments = totalBlocks - completeSegments;
+                const visualBar = '█'.repeat(completeSegments) + '░'.repeat(incompleteSegments);
+                
+                const displayNum = currentPercent.toString().split('').map(digit => cyberDigits[digit] || digit).join('');
+                container.innerHTML = `[${visualBar}] ${displayNum}% 𝐔𝐩𝐠𝐫𝐚𝐝𝐢𝐧𝐠..🚶‍♂️`;
+            }, 25);
+
+            function runActiveDotLoop() {
+                let frame = 0;
+                setInterval(() => {
+                    frame = (frame + 1) % 4;
+                    const animatedDots = '.'.repeat(frame);
+                    container.innerHTML = `[███████░░░] 𝟕𝟓% 𝐔𝐩𝐠𝐫𝐚𝐝𝐢𝐧𝐠${animatedDots}`;
+                }, 400);
+            }
+        }
+
+        // Boot Loader Execution Sequence
+        document.addEventListener('DOMContentLoaded', () => {
+            setupGlobalBackground();
+            const loader = document.getElementById('loading-screen');
+            setTimeout(() => {
+                loader.style.opacity = '0';
+                loader.style.visibility = 'hidden';
+                startProgressBarAnimation();
+            }, 2000); 
+        });
+
+        // Audio System Integration
+        const music = document.getElementById('bg-music');
+        const musicBtn = document.getElementById('music-btn');
+        let isPlaying = false;
+
+        musicBtn.addEventListener('click', () => {
+            if (isPlaying) {
+                music.pause();
+                musicBtn.innerHTML = '🔇 Play Music';
+            } else {
+                music.play().catch(err => console.log("Blocked by browser permissions."));
+                musicBtn.innerHTML = '🔊 Pause Music';
+            }
+            isPlaying = !isPlaying;
+        });
+
+        // 3D Matrix Parallax Engine (Desktop Exclusive Alignment Maps)
+        const cards = document.querySelectorAll('.glass-card');
+        const isDesktop = window.matchMedia("(min-width: 1024px)");
+
+        if (isDesktop.matches) {
+            const cursor = document.querySelector('.custom-cursor');
+            const cursorOutline = document.querySelector('.custom-cursor-outline');
+
+            document.addEventListener('mousemove', (e) => {
+                cursor.style.left = e.clientX + 'px';
+                cursor.style.top = e.clientY + 'px';
+                
+                setTimeout(() => {
+                    cursorOutline.style.left = e.clientX + 'px';
+                    cursorOutline.style.top = e.clientY + 'px';
+                }, 40);
+
+                cards.forEach(card => {
+                    if (card.style.display === 'none') return;
+
+                    const rect = card.getBoundingClientRect();
+                    const cardX = rect.left + rect.width / 2;
+                    const cardY = rect.top + rect.height / 2;
+                    
+                    const angleX = (cardY - e.clientY) / 35;
+                    const angleY = (e.clientX - cardX) / 35;
+                    
+                    card.style.transform = `rotateX(${Math.max(Math.min(angleX, 12), -12)}deg) rotateY(${Math.max(Math.min(angleY, 12), -12)}deg)`;
+                });
+            });
+
+            document.addEventListener('mouseleave', () => {
+                cards.forEach(card => card.style.transform = `rotateX(0deg) rotateY(0deg)`);
+            });
+        }
+    </script>
+</body>
+</html>
